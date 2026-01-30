@@ -61,10 +61,11 @@ class ShiftPlanning(models.Model):
         last_plan = self._get_last_plan()
         if not last_plan or result.get("year") or result.get("week_number"):
             return result
-        year, week_number, *_ = (
-            last_plan.end_date + relativedelta(days=1)
-        ).isocalendar()
-        result.update({"year": year, "week_number": week_number})
+        if last_plan.end_date:
+            year, week_number, *_ = (
+                last_plan.end_date + relativedelta(days=1)
+            ).isocalendar()
+            result.update({"year": year, "week_number": week_number})
         return result
 
     @api.depends("year", "week_number", "start_date", "end_date")
